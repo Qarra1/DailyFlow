@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>DailyFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ 
+  <video class="bg-video" autoplay muted loop playsinline disablePictureInPicture controlsList="nodownload noplaybackrate">
+    <source src="backgrounddailyflow.mp4" type="video/mp4">
+  </video>
+
+  <div id="landing-screen" class="screen">
+    <div class="hero-container">
+      <header class="brand-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">DailyFlow</span>
+      </header>
+      
+      <main class="hero-content">
+        <h1 class="brand-title">Focus on what<br>matters today.</h1>
+        <p class="tagline">A focused workspace for your tasks, schedule, and daily execution.</p>
+        
+        <div class="hero-actions">
+          <button id="open-login-btn" class="btn btn-secondary">Log in</button>
+          <button id="open-signup-btn" class="btn btn-primary">
+            <span>Get started free</span>
+          </button>
+        </div>
+      </main>
+
+      <footer class="hero-footer">
+        <div class="stat-item"><span class="stat-num">01</span><span class="stat-label">Smart alerts</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><span class="stat-num">02</span><span class="stat-label">Offline storage</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><span class="stat-num">03</span><span class="stat-label">Zero clutter</span></div>
+      </footer>
+    </div>
+
+    <div id="auth-modal" class="modal-overlay hidden" aria-modal="true" role="dialog">
+      <div class="modal-card auth-modal-card">
+        <button id="close-btn" class="close-btn" aria-label="Close modal">&times;</button>
+        
+        <div class="auth-header">
+          <h2 id="auth-modal-title" class="auth-title">Welcome back</h2>
+          <p id="auth-modal-subtitle" class="auth-subtitle">Enter your details to access your workspace</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-login" class="tab-btn active">Log in</button>
+          <button id="tab-signup" class="tab-btn">Sign up</button>
+        </div>
+
+        <div id="auth-error" class="auth-error-msg hidden"></div>
+
+        <form id="auth-form" class="auth-form">
+          <div id="name-field-group" class="input-group hidden">
+            <label for="user-name" class="field-label">Full name</label>
+            <input type="text" id="user-name" class="custom-input" placeholder="e.g. Alex Morgan">
+          </div>
+          <div class="input-group">
+            <label for="user-email" class="field-label">Email address</label>
+            <input type="email" id="user-email" class="custom-input" placeholder="name@company.com" required>
+          </div>
+          <div class="input-group">
+            <div class="label-row">
+              <label for="user-password" class="field-label">Password</label>
+            </div>
+            <input type="password" id="user-password" class="custom-input" placeholder="••••••••" required>
+            <span class="input-hint">Min 8 chars, 1 number, 1 special char</span>
+          </div>
+
+          <div id="legal-terms-group" class="checkbox-group hidden">
+            <label>
+              <input type="checkbox" id="agree-terms">
+              I agree to the Terms of Service. I accept full responsibility for all account activity.
+            </label>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full btn-lg">Log in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboard-screen" class="screen hidden">
+    <nav class="navbar">
+      <div class="brand">
+        <h2>DailyFlow</h2>
+      </div>
+      <div class="user-info">
+        <button id="open-coffee-btn" class="btn btn-secondary btn-sm">Support Creator</button>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLScs7f_7dUL6AJjxuzfYJReT8-273CyODu65RiB3II59nfBWlA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration: none; display: inline-flex; align-items: center;">Suggestions</a>
+        
+        <div class="user-menu-container">
+          <button id="user-menu-btn" class="btn btn-secondary btn-sm user-dropdown-btn" aria-haspopup="true">
+            <span id="welcome-msg">Account</span>
+            <span class="dropdown-caret">▼</span>
+          </button>
+          <div id="user-dropdown" class="dropdown-menu hidden">
+            <button id="logout-btn" class="dropdown-item">Log out</button>
+            <button id="open-delete-account-btn" class="dropdown-item danger">Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="app-layout">
+      <div class="progress-bar-container">
+        <div class="progress-info">
+          <span>Completion rate</span>
+          <span id="progress-text">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="conflict-warning-banner" class="conflict-warning hidden">
+        <strong>Schedule Conflict Warning:</strong> You have multiple tasks scheduled at the exact same time.
+      </div>
+
+      <main class="planner-container">
+        <section class="card">
+          <div class="card-header">
+            <h3>Calendar</h3>
+            <input type="date" id="event-date" class="custom-input date-picker">
+          </div>
+          <div id="mini-calendar" class="calendar-grid"></div>
+        </section>
+
+        <section class="card">
+          <h3>New Task</h3>
+          <form id="event-form" class="event-form">
+            <input type="text" id="event-title" placeholder="Task description" class="custom-input" required>
+            
+            <div class="form-row">
+              <div class="field-group">
+                <label for="event-time">Time</label>
+                <input type="time" id="event-time" class="custom-input">
+              </div>
+              
+              <div class="field-group">
+                <label for="event-category">Category</label>
+                <select id="event-category" class="custom-input">
+                  <option value="Personal">Personal</option>
+                  <option value="Work">Work</option>
+                  <option value="Study">Study</option>
+                  <option value="Fitness">Fitness</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field-group">
+                <label for="event-priority">Priority</label>
+                <select id="event-priority" class="custom-input">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="event-repeat">Repeat</label>
+                <select id="event-repeat" class="custom-input">
+                  <option value="none">Never</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="checkbox-group">
+              <label><input type="checkbox" id="event-reminder" checked> Play repeating audio alert at scheduled time</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Save task</button>
+          </form>
+        </section>
+
+        <section class="card span-two">
+          <div class="filter-bar">
+            <input type="text" id="search-input" placeholder="Search tasks..." class="custom-input">
+            <select id="filter-category" class="custom-input select-filter">
+              <option value="all">All categories</option>
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Fitness">Fitness</option>
+            </select>
+          </div>
+          <ul id="events-list" class="events-list"></ul>
+        </section>
+      </main>
+
+      <section class="card fitness-corner">
+        <div class="fitness-header">
+          <div>
+            <h3>Fitness Corner</h3>
+            <p class="auth-subtitle">Log workouts and track your consistency</p>
+          </div>
+          <div class="fitness-evaluation">
+            <span class="eval-badge" id="fitness-level-badge">Getting Started</span>
+            <span class="eval-sub" id="fitness-eval-text">0 Workouts Completed</span>
+          </div>
+        </div>
+
+        <form id="fitness-form" class="event-form fitness-form">
+          <div class="form-row fitness-inputs-grid">
+            <div class="field-group field-grow">
+              <label for="workout-title">Workout Title</label>
+              <input type="text" id="workout-title" placeholder="e.g. Upper Body Strength" class="custom-input" required>
+            </div>
+
+            <div class="field-group">
+              <label for="workout-duration">Duration (mins)</label>
+              <input type="number" id="workout-duration" placeholder="45" min="1" class="custom-input" required>
+            </div>
+
+            <div class="field-group">
+              <label for="workout-type">Type</label>
+              <select id="workout-type" class="custom-input">
+                <option value="Strength">Strength</option>
+                <option value="Cardio">Cardio</option>
+                <option value="HIIT">HIIT</option>
+                <option value="Yoga">Yoga</option>
+                <option value="Calisthenics">Calisthenics</option>
+              </select>
+            </div>
+            
+            <div class="field-group btn-align-end">
+              <button type="submit" class="btn btn-primary btn-full">Log Workout</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="workout-history">
+          <div class="history-header">
+            <h4>Completed Workouts</h4>
+          </div>
+          <ul id="workouts-list" class="events-list"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="delete-modal" class="modal-overlay hidden" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <button id="close-delete-btn" class="close-btn" aria-label="Close modal">&times;</button>
+      <div class="auth-header">
+        <h2 class="auth-title">Delete Account</h2>
+        <p class="auth-subtitle">This action is permanent and will delete all your stored tasks and workout history. Please enter your password to confirm.</p>
+      </div>
+      <div id="delete-error" class="auth-error-msg hidden"></div>
+      <form id="delete-account-form" class="auth-form">
+        <div class="input-group">
+          <label for="confirm-password" class="field-label">Password</label>
+          <input type="password" id="confirm-password" class="custom-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-danger btn-full btn-lg">Permanently Delete Account</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="coffee-modal" class="modal-overlay hidden" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <button id="close-coffee-btn" class="close-btn" aria-label="Close modal">&times;</button>
+      <div class="auth-header">
+        <h2 class="auth-title">Buy Me a Coffee</h2>
+        <p class="auth-subtitle">Payments are handled externally via standard secure gateways. No payment or card data is processed or saved on this application.</p>
+      </div>
+      <div style="text-align: center; padding: 1.5rem 0;">
+        <a href="https://www.buymeacoffee.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" style="text-decoration:none; display:inline-block;">
+          Support via Buy Me a Coffee
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="alarm-modal" class="modal-overlay hidden" aria-modal="true" role="dialog">
+    <div class="modal-card alarm-card">
+      <div class="alarm-header">
+        <span class="alarm-badge">Reminder</span>
+        <h2 id="alarm-event-title" class="alarm-title-text">Task Due</h2>
+      </div>
+      <button id="dismiss-alarm-btn" class="btn btn-danger btn-full">Dismiss alarm</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
